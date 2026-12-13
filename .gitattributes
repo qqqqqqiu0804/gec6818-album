@@ -1,0 +1,14 @@
+# 全部文本文件在仓库里一律 LF，检出时也保持 LF
+# 交叉编译在 Ubuntu 里做，Makefile 带 CRLF 会报 "missing separator"
+* text=auto eol=lf
+
+*.c    text eol=lf
+*.h    text eol=lf
+Makefile text eol=lf
+*.md   text eol=lf
+.gitignore text eol=lf
+
+# 二进制素材不做换行转换
+*.bmp  binary
+*.BMP  binary
+*.png  binary

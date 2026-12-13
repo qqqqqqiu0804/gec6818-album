@@ -1,0 +1,15 @@
+# 编译产物
+*.o
+*.d
+album
+
+# 素材（体积大，不入库）
+*.bmp
+*.BMP
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
