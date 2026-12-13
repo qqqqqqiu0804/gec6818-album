@@ -96,7 +96,7 @@ int main(int argc, char **argv)
     cur.px = NULL;
 
     int idx = 0;
-    float zoom = ZOOM_MIN;
+    float zoom = ZOOM_INIT;
     int reload = 1, redraw = 0;
 
     printf("\n操作：左滑/上滑=下一张  右滑/下滑=上一张  点击左1/3=上一张  其余=下一张\n");
@@ -124,7 +124,7 @@ int main(int argc, char **argv)
                     ipc_V(semid, SEM_MUTEX);
                     ipc_V(semid, SEM_EMPTY);
                 }
-                zoom = ZOOM_MIN;
+                zoom = ZOOM_INIT;
                 reload = 0;
             }
 

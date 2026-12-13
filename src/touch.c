@@ -125,13 +125,30 @@ int touch_feed(const struct input_event *ev)
     if (ev->type == EV_KEY && ev->code == BTN_TOUCH) {
         g_btn_support = 1;
         if (ev->value == 1) {
+            /*
+             * 按下。本驱动是"先报坐标后报按下"，此刻 g_rawx/g_rawy 一般已有值；
+             * 若还没收到任何 ABS，先用屏幕中心兜底，避免 scale(-1) 算出负坐标。
+             */
+            if (g_rawx < 0) g_rawx = abs_min_x + (abs_max_x - abs_min_x) / 2;
+            if (g_rawy < 0) g_rawy = abs_min_y + (abs_max_y - abs_min_y) / 2;
+
             g_active = 1;
             g_sx = touch_scale_x(g_rawx);
             g_sy = touch_scale_y(g_rawy);
             g_ex = g_sx;
             g_ey = g_sy;
         } else {
-            int a = classify(g_sx, g_sy, g_ex, g_ey);
+            /*
+             * 抬起。
+             * ⚠️ 关键：只有真的处于按下状态才判手势。
+             * 之前这里无条件 classify()，而上电时驱动可能只发一个孤立的
+             * BTN_TOUCH=0（没有配对的按下事件），此时 g_sx/g_sy/g_ex/g_ey
+             * 全是 0，被判成"点击在 (0,0)"→ 左 1/3 → 上一张，
+             * 表现为程序自己乱翻页。
+             */
+            int a = ACT_NONE;
+            if (g_active)
+                a = classify(g_sx, g_sy, g_ex, g_ey);
             g_active = 0;
             g_last_ms = ms;
             return a;

@@ -14,11 +14,12 @@
 /* ---------- 手势阈值 ---------- */
 #define SWIPE_MIN      30          /* |dx|+|dy| 小于此值(px) 判为点击 */
 #define CLICK_LEFT_W   (LCD_W / 3) /* 点击落在左 1/3 → 上一张，其余 → 下一张 */
-#define SYN_TIMEOUT_MS 120         /* 本板不上报 BTN_TOUCH：静止 120ms 判松手 */
+#define SYN_TIMEOUT_MS 120         /* 无 BTN_TOUCH 时的兜底：静止 120ms 判松手 */
 
 /* ---------- 缩放 ---------- */
+#define ZOOM_INIT    1.00f         /* 启动 / 换图的初始缩放：原尺寸居中 */
 #define ZOOM_STEP    0.25f
-#define ZOOM_MIN     0.10f
+#define ZOOM_MIN     0.10f         /* 可缩到 1/10 看全图 */
 #define ZOOM_MAX     4.00f
 
 /* ---------- 信号量下标 ---------- */
