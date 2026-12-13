@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
@@ -68,9 +69,19 @@ int touch_open(void)
         return -1;
     }
 
-    unsigned long kb[8] = {0};
+    /*
+     * 关键：缓冲区必须覆盖到 BTN_TOUCH(330) 所在的位。
+     * BTN_TOUCH = 0x14a = 330，在 32 位 ARM 上属于第 330/32 = 10 个 long。
+     * 之前只开 unsigned long kb[8]（只覆盖到 bit 255），EVIOCGBIT 会把
+     * 超出部分的位静默丢掉，于是误判成"本板不上报 BTN_TOUCH"。
+     * 这里按 KEY_MAX 开足，实测本板 capabilities/key 最高字 = 0x400，
+     * 即 bit 330 —— BTN_TOUCH 是支持的。
+     */
+    unsigned long kb[(KEY_MAX / (8 * sizeof(unsigned long))) + 2];
+    memset(kb, 0, sizeof(kb));
     if (ioctl(fd, EVIOCGBIT(EV_KEY, sizeof(kb)), kb) >= 0)
-        g_btn_support = (kb[BTN_TOUCH / 64] & (1UL << (BTN_TOUCH % 64))) ? 1 : 0;
+        g_btn_support = (kb[BTN_TOUCH / (8 * sizeof(unsigned long))] &
+                         (1UL << (BTN_TOUCH % (8 * sizeof(unsigned long))))) ? 1 : 0;
 
     struct input_absinfo ai;
     if (ioctl(fd, EVIOCGABS(ABS_X), &ai) == 0) {

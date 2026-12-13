@@ -16,8 +16,12 @@
 | 工具链 | `arm-linux-gcc`（`/usr/local/arm/5.4.0`） |
 | libc | 板上 2.23 |
 
-> 本板触摸**不上报 `BTN_TOUCH`**（`EVIOCGBIT(EV_KEY)` 无 bit330），
-> 程序靠 **SYN 分包 + 静止 120ms 超时** 判「松手」，详见 `src/touch.c`。
+> **触摸上报方式**：bootargs 里有 `tp=gslx680-linux`，gslX680 走单点上报，
+> `capabilities/key` 的最后一个字为 `0x400`（= bit 330 = `BTN_TOUCH`），
+> 即本板**确实上报 `BTN_TOUCH`**。
+> 程序同时兼容两种情况：有 `BTN_TOUCH` 时按抬起事件判手势；
+> 没有时降级为 **SYN 分包 + 静止 120ms 超时** 判松手。
+> 实测细节见 [docs/board-facts.md](docs/board-facts.md)。
 
 ## 功能
 
@@ -130,10 +134,12 @@ ps
 - 未做双缓冲（`FBIOPAN_DISPLAY`），切图瞬间可能轻微撕裂
 - 未做开机自启
 
-## 相关仓库
+## 相关文档
 
+- [docs/board-facts.md](docs/board-facts.md) —— 板上实测事实（内核 / bootargs / 触摸能力 / 输入设备）
+- [docs/board-config-3.4.39-gec.txt](docs/board-config-3.4.39-gec.txt) —— 板上 `/proc/config.gz` 原文，编 `.ko` 用这份
+- [docs/survey.md](docs/survey.md) —— 同开发板开源项目调研与功能对照
 - 3.4.39 内核源码树：[celeron633/linux_kernel_gec6818-old](https://github.com/celeron633/linux_kernel_gec6818-old)
-- 同板开源项目调研见 `docs/survey.md`
 
 ## License
 
